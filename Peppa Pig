@@ -1,0 +1,146 @@
+#include <iostream>
+#include <string>
+#ifndef BIBLIOTECA_HPP
+#define BIBLIOTECA_HPP
+#include <vector>
+#include <fstream>
+using namespace std;
+
+// Classe para a pessoa
+class Pessoa {
+public:
+    string nome;
+    int idade;
+    string matricula;
+    string email_institucional;
+};
+
+// Classe para o livro
+class Livro {
+public:
+    string titulo;
+    string biblioteca;
+    bool emprestado = false; // false = disponível, true = emprestado
+    string emprestado_para;  // guarda o nome da pessoa
+};
+
+// Vetores globais para armazenar os dados
+vector<Pessoa> pessoas;
+vector<Livro> livros;
+
+// Função para salvar pessoas em arquivo
+void salvarPessoas() {
+    ofstream arquivo("pessoas.txt");
+    for (auto &p : pessoas) {
+        arquivo << p.nome << "," << p.idade << "," << p.matricula << "," << p.email_institucional << endl;
+    }
+    arquivo.close();
+}
+
+// Função para salvar livros em arquivo
+void salvarLivros() {
+    ofstream arquivo("livros.txt");
+    for (auto &l : livros) {
+        arquivo << l.titulo << "," << l.biblioteca << "," << l.emprestado << "," << l.emprestado_para << endl;
+    }
+    arquivo.close();
+}
+
+// Função para mostrar todas as pessoas
+void mostrarPessoas() {
+    cout << "\n--- Pessoas Cadastradas ---\n";
+    for (auto &p : pessoas) {
+        cout << "Nome: " << p.nome << "\nIdade: " << p.idade
+             << "\nMatrícula: " << p.matricula
+             << "\nEmail: " << p.email_institucional << "\n------------------------\n";
+    }
+}
+
+// Função para mostrar todos os livros
+void mostrarLivros() {
+    cout << "\n--- Livros Cadastrados ---\n";
+    for (auto &l : livros) {
+        cout << "Título: " << l.titulo << "\nBiblioteca: " << l.biblioteca
+             << "\nStatus: " << (l.emprestado ? "Emprestado para " + l.emprestado_para : "Disponível")
+             << "\n------------------------\n";
+    }
+}
+
+// Função para adicionar uma pessoa
+void adicionarPessoa() {
+    Pessoa p;
+    cout << "\nDigite o nome: ";
+    getline(cin, p.nome);
+    cout << "Digite a idade: ";
+    cin >> p.idade;
+    cout << "Digite a matrícula: ";
+    cin >> p.matricula;
+    cin.ignore();
+    cout << "Digite o e-mail institucional: ";
+    getline(cin, p.email_institucional);
+    pessoas.push_back(p);
+    salvarPessoas();
+    cout << "\nPessoa cadastrada com sucesso!\n";
+}
+
+// Função para cadastrar um livro
+void cadastrarLivro() {
+    Livro l;
+    cout << "\nDigite o título do livro: ";
+    getline(cin, l.titulo);
+    cout << "Digite o nome da biblioteca: ";
+    getline(cin, l.biblioteca);
+    livros.push_back(l);
+    salvarLivros();
+    cout << "\nLivro cadastrado com sucesso!\n";
+}
+
+// Função para emprestar um livro
+void emprestarLivro() {
+    string titulo, nomePessoa;
+    cout << "\nDigite o título do livro que deseja emprestar: ";
+    getline(cin, titulo);
+    cout << "Digite o nome da pessoa: ";
+    getline(cin, nomePessoa);
+
+    for (auto &l : livros) {
+        if (l.titulo == titulo) {
+            if (!l.emprestado) {
+                l.emprestado = true;
+                l.emprestado_para = nomePessoa;
+                salvarLivros();
+                cout << "\nLivro emprestado com sucesso!\n";
+                return;
+            } else {
+                cout << "\nEsse livro já está emprestado!\n";
+                return;
+            }
+        }
+    }
+    cout << "\nLivro não encontrado!\n";
+}
+
+// Função para devolver um livro
+void devolverLivro() {
+    string titulo;
+    cout << "\nDigite o título do livro que deseja devolver: ";
+    getline(cin, titulo);
+
+    for (auto &l : livros) {
+        if (l.titulo == titulo) {
+            if (l.emprestado) {
+                l.emprestado = false;
+                l.emprestado_para = "";
+                salvarLivros();
+                cout << "\nLivro devolvido com sucesso!\n";
+                return;
+            } else {
+                cout << "\nEsse livro não está emprestado!\n";
+                return;
+            }
+        }
+    }
+    cout << "\nLivro não encontrado!\n";
+}
+#endif
+
